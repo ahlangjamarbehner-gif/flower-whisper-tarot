@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>花之密语 · 玫瑰金韦特塔罗</title>
+  <meta name="description" content="经典 78 张莱德-韦特玫瑰金蚀刻塔罗 · 离线秒开、高人秘镜与专属沙龙手记" />
+  <meta name="theme-color" content="#faf3ef" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="花之密语塔罗" />
+  <meta property="og:title" content="花之密语 · 玫瑰金韦特塔罗" />
+  <meta property="og:description" content="经典 78 张玫瑰金烫箔蚀刻韦特塔罗，静心抽牌，聆听温柔指引" />
+  <meta property="og:image" content="assets/icon-512.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="css/styles.css?v=4.1" />
+  <script>
+    // 首屏渲染前同步应用默认浅色主题与沙龙访客模式，避免闪屏
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem('dabao_tarot_prefs_v2') || '{}');
+        if (p.mode === 'salon') document.documentElement.classList.add('boot-salon');
+        if (p.theme !== 'dark') document.documentElement.classList.add('boot-light');
+      } catch (e) {
+        document.documentElement.classList.add('boot-light');
+      }
+    })();
+  </script>
+</head>
+<body class="mode-master theme-light">
+  <!-- 仪式感入场封面（手机/电脑全幅比例自适应，每次新打开优雅亮相一次） -->
+  <div class="welcome-cover" id="welcome-cover" hidden>
+    <div class="welcome-cover-inner">
+      <div class="welcome-top-ornament" aria-hidden="true">
+        <span>☾</span><i></i><em>✦</em><i></i><span>☽</span>
+      </div>
+
+      <div class="welcome-center-stack">
+        <div class="welcome-crest" aria-hidden="true">
+          <img src="assets/icon-192.png" alt="花之密语玫瑰金徽章" />
+        </div>
+        <p class="welcome-en" id="welcome-en">DABAO'S TAROT SANCTUARY</p>
+        <h2 class="welcome-title" id="welcome-title">大宝专属的塔罗世界</h2>
+        <div class="ornament-divider" style="margin:14px 0 16px;">
+          <span></span><i>✧</i><span></span>
+        </div>
+        <p class="welcome-quote" id="welcome-quote">静心片刻，聆听玫瑰金箔间的温柔低语</p>
+        <div class="welcome-mini-trio" aria-hidden="true">
+          <span></span><span class="mid"></span><span></span>
+        </div>
+      </div>
+
+      <div class="welcome-bottom-stack">
+        <button type="button" class="btn-primary btn-lg welcome-enter-btn" id="btn-enter-sanctuary">
+          <span>✦ 轻触进入</span>
+        </button>
+        <p class="welcome-subnote">经典 78 张莱德-韦特 · 玫瑰金蚀刻珍藏版</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 星尘微光背景画布 -->
+  <canvas id="stardust-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
+
+  <!-- 顶部导航栏 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="18" stroke="url(#rgBrand)" stroke-width="1.2" opacity="0.85"/>
+            <circle cx="20" cy="20" r="14.5" stroke="url(#rgBrand)" stroke-width="0.6" stroke-dasharray="2 2.5" opacity="0.65"/>
+            <path d="M20 5L22.4 17.6L35 20L22.4 22.4L20 35L17.6 22.4L5 20L17.6 17.6L20 5Z" fill="url(#rgBrand)" opacity="0.9"/>
+            <circle cx="20" cy="20" r="3" fill="#0d0a0e"/>
+            <defs>
+              <linearGradient id="rgBrand" x1="0" y1="0" x2="40" y2="40">
+                <stop offset="0%" stop-color="#f9dfd4"/>
+                <stop offset="50%" stop-color="#d89688"/>
+                <stop offset="100%" stop-color="#f3cbbd"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title" id="brand-title">大宝专属的塔罗世界</h1>
+          <p class="brand-sub" id="brand-sub">DABAO'S TAROT SANCTUARY · 花之密语玫瑰金韦特</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button class="pill-toggle active" id="toggle-deck-style" title="切换玫瑰金蚀刻 / 经典原版彩图">
+          <span class="dot"></span>
+          <span id="deck-style-label">玫瑰金蚀刻</span>
+        </button>
+        <button class="pill-toggle active" id="toggle-reversals" title="开启或关闭逆位抽牌">
+          <span class="dot"></span>
+          <span id="reversals-label">含逆位</span>
+        </button>
+        <button class="pill-toggle mode-switch-btn" id="toggle-salon-mode" title="在主理人高人视角与沙龙访客视角间切换">
+          <span class="mode-icon" id="mode-switch-icon">👁</span>
+          <span id="mode-switch-label">切至沙龙访客</span>
+        </button>
+        <button class="icon-btn" id="toggle-theme" title="一键切换晨光浅色 / 暗夜深色主题" aria-label="切换深浅主题">
+          <span id="theme-icon" style="font-size:0.95rem; line-height:1;">☀</span>
+        </button>
+        <button class="icon-btn master-only" id="btn-open-settings" title="沙龙身份与 AI 引擎设置" aria-label="设置">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button class="icon-btn active" id="toggle-sound" title="开关轻柔音效" aria-label="开关音效">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主功能导航（左一图鉴，中间 C 位占卜，左右对称美观） -->
+  <nav class="main-nav" aria-label="主导航">
+    <button class="nav-tab" data-view="library">
+      <span class="nav-icon">❖</span>
+      <span>牌义图鉴</span>
+    </button>
+    <button class="nav-tab" data-view="daily">
+      <span class="nav-icon">☀</span>
+      <span>每日指引</span>
+    </button>
+    <button class="nav-tab active" data-view="reading">
+      <span class="nav-icon">✦</span>
+      <span>开始占卜</span>
+    </button>
+    <button class="nav-tab master-only" data-view="physical">
+      <span class="nav-icon">◈</span>
+      <span>实体牌</span>
+    </button>
+    <button class="nav-tab master-only" data-view="journal">
+      <span class="nav-icon">☾</span>
+      <span>占卜日记</span>
+      <span class="badge-count" id="journal-badge" hidden>0</span>
+    </button>
+  </nav>
+
+  <main class="main-container">
+    <!-- ==================== 视图 1：开始占卜 ==================== -->
+    <section class="view-section active" id="view-reading">
+      <!-- 阶段 A：选择牌阵与问题 -->
+      <div class="stage-panel" id="stage-setup">
+        <div class="hero-intro">
+          <div class="ornament-divider">
+            <span></span><i>✧</i><span></span>
+          </div>
+          <h2 class="hero-heading" id="setup-hero-heading">静心片刻，聆听玫瑰金箔的温柔低语</h2>
+          <p class="hero-desc" id="setup-hero-desc">78 张经典莱德-韦特 · 玫瑰金蚀刻与彩图秒切</p>
+        </div>
+
+        <!-- 问卜对象与问题 -->
+        <div class="setup-block">
+          <div class="sitter-bar">
+            <div class="sitter-mode-pills master-only">
+              <button type="button" class="sitter-pill active" data-for="self">为自己占卜</button>
+              <button type="button" class="sitter-pill" data-for="friend">为朋友解牌</button>
+            </div>
+            <div class="sitter-name-wrap" id="sitter-name-wrap" hidden>
+              <label for="sitter-name-input">对方称呼：</label>
+              <input type="text" id="sitter-name-input" maxlength="16" placeholder="选填，留空默认「你」" autocomplete="off" />
+            </div>
+          </div>
+
+          <label class="block-label" for="question-input">
+            <span class="label-num">01</span>
+            <span class="label-main">写下你此刻最想问的事</span>
+            <span class="label-opt">（越具体，AI 解牌越准）</span>
+          </label>
+          <div class="question-box">
+            <textarea id="question-input" rows="2" maxlength="80" placeholder="比如：这周工作顺不顺？或他最近对我的想法？（心里默念也可直接抽）"></textarea>
+            <button class="clear-input-btn" id="clear-question" title="清空" hidden>×</button>
+          </div>
+          <div class="spread-recommend-bar" id="spread-recommend-bar" hidden>
+            <span id="spread-recommend-text">✧ 识别到你的问题偏向感情</span>
+            <button type="button" class="btn-mini accent" id="btn-apply-recommend">一键切至推荐牌阵</button>
+          </div>
+          <div class="prompt-chips-label">不知道怎么问？点个示范再改成自己的事：</div>
+          <div class="prompt-chips" id="prompt-chips"></div>
+        </div>
+
+        <div class="setup-block">
+          <div class="block-label">
+            <span class="label-num">02</span> 选择本次占卜牌阵
+          </div>
+          <div class="spread-grid" id="spread-grid"></div>
+          <!-- 选中「二选一决策」时自动展开：明确写下选项 A 和选项 B，牌位与 AI 直接对号入座 -->
+          <div class="choice-options-bar" id="choice-options-bar" hidden>
+            <div class="choice-opt-head">✦ 写下你纠结的两个选项（牌位与 AI 会直接代入对比）</div>
+            <div class="choice-opt-grid">
+              <div class="choice-opt-field">
+                <label for="choice-opt-a">选项 A</label>
+                <input type="text" id="choice-opt-a" maxlength="18" placeholder="如：留下继续做" autocomplete="off" />
+              </div>
+              <div class="choice-opt-field">
+                <label for="choice-opt-b">选项 B</label>
+                <input type="text" id="choice-opt-b" maxlength="18" placeholder="如：跳槽换环境" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button class="btn-primary btn-lg" id="btn-start-ritual">
+            <span class="btn-sparkle">✦</span>
+            <span>洗牌切牌 · 亲自抽牌</span>
+          </button>
+          <button class="btn-ghost" id="btn-quick-draw">
+            <span>⚡ 直接速抽</span>
+          </button>
+        </div>
+
+        <!-- 选「为朋友解牌」时自动展开：面对面递手机 & 微信异地发链接让朋友亲自抽 -->
+        <div class="friend-draw-actions master-only" id="friend-draw-actions" hidden>
+          <div class="friend-draw-tip">✦ 想让朋友亲自感应抽牌？两种零门槛玩法：</div>
+          <div class="friend-draw-btns">
+            <button type="button" class="btn-secondary btn-sm" id="btn-handoff-friend">🤝 递给朋友抽牌（面对面）</button>
+            <button type="button" class="btn-secondary btn-sm" id="btn-invite-friend">💌 微信发链接让朋友抽（异地）</button>
+            <button type="button" class="btn-mini" id="btn-open-receipt">📥 粘贴朋友抽牌回执</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 阶段 B：洗牌、三叠切牌与扇面抽牌 -->
+      <div class="stage-panel" id="stage-draw" hidden>
+        <div class="draw-header">
+          <button class="btn-back" id="btn-back-setup">← 更换牌阵</button>
+          <div class="draw-status-center">
+            <span class="spread-pill" id="draw-spread-name">时间之流</span>
+            <p class="draw-question-echo" id="draw-question-echo"></p>
+          </div>
+          <div class="draw-header-right">
+            <button class="btn-mini" id="btn-reshuffle">↻ 再洗一次</button>
+            <button class="btn-mini accent" id="btn-auto-pick">✦ 帮我抽完</button>
+          </div>
+        </div>
+
+        <div class="ritual-prompt" id="ritual-prompt">
+          正在为你轻柔洗牌与切牌，请深呼吸并聚焦心中的问题…
+        </div>
+
+        <!-- 洗牌与三叠切牌动画区 -->
+        <div class="shuffle-arena" id="shuffle-arena">
+          <div class="shuffle-deck" id="shuffle-deck"></div>
+        </div>
+
+        <!-- 弧形扇面选牌区 -->
+        <div class="fan-container" id="fan-container" hidden>
+          <div class="fan-arc" id="fan-arc"></div>
+          <div class="fan-footer-hint">
+            <span>左右滑动翻牌 · 轻点抽取（已选 <strong id="picked-count">0</strong> / <strong id="target-count">3</strong> 张）</span>
+            <button class="link-btn" id="btn-swap-fan">换一批扇面</button>
+          </div>
+        </div>
+
+        <!-- 下方已选牌阵槽位 -->
+        <div class="slots-board" id="slots-board">
+          <div class="slots-row" id="slots-row"></div>
+          <div class="reveal-bar" id="reveal-bar" hidden>
+            <button class="btn-primary" id="btn-reveal-all">
+              <span>✦ 全部翻开牌面</span>
+            </button>
+            <p class="reveal-tip">也可以逐张点击上方牌背，慢慢揭晓惊喜</p>
+          </div>
+
+          <!-- 面对面递给朋友抽完后的交接屏 -->
+          <div class="handoff-complete-card" id="handoff-complete-card" hidden>
+            <div class="handoff-icon">✦</div>
+            <h4>你的牌已感应落位</h4>
+            <p>所有牌面已为你安静封存，请将手机交还给塔罗主理人，由她为你亲自揭晓深层指引。</p>
+            <button type="button" class="btn-primary" id="btn-handoff-unlock">🔒 主理人接手揭晓</button>
+          </div>
+
+          <!-- 微信异地朋友抽完后的回执生成屏 -->
+          <div class="handoff-complete-card" id="invite-receipt-card" hidden>
+            <div class="handoff-icon">💌</div>
+            <h4>你的专属牌阵已感应完成</h4>
+            <p>点击下方按钮复制你的抽牌回执，粘贴发回给微信里的塔罗师，她就能为你还原这组牌并送上专属解读啦～</p>
+            <textarea id="invite-receipt-text" class="receipt-textarea" rows="3" readonly></textarea>
+            <button type="button" class="btn-primary" id="btn-copy-receipt">📋 复制抽牌回执发回微信</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 阶段 C：完整解牌区（翻开全部牌后展示） -->
+      <div class="reading-results" id="reading-results" hidden>
+        <div class="results-toolbar">
+          <div class="results-meta">
+            <h3 class="results-title" id="results-title">✦ 牌阵能量解读</h3>
+            <p class="results-sub" id="results-sub-info"></p>
+          </div>
+          <div class="results-actions">
+            <button class="btn-secondary master-only" id="btn-save-journal">
+              <span>☾ 保存到日记</span>
+            </button>
+            <button class="btn-primary" id="btn-share-poster">
+              <span>✦ 生成分享报告图</span>
+            </button>
+            <button class="btn-ghost" id="btn-new-reading">
+              <span>↻ 重新占卜</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 迷你牌面速览条（下滑看长文时一眼对照所有牌面正逆位，点开可放大） -->
+        <div class="reading-mini-strip" id="reading-mini-strip"></div>
+
+        <!-- 补抽细节指引牌（Clarifier · 仅主理人可见，给朋友或自己解牌遇含糊牌面时补 1~2 张） -->
+        <div class="clarifier-bar master-only" id="clarifier-bar">
+          <span class="clarifier-tip" id="clarifier-tip">觉得某张牌意象还不够透？可像真人牌桌一样再补抽细节指引牌</span>
+          <button type="button" class="btn-mini accent" id="btn-draw-clarifier">✦ 补抽 1 张指引牌</button>
+        </div>
+
+        <!-- 👁️ 大宝专属「高人秘镜」面板（仅主理人模式可见） -->
+        <section class="master-console master-only" id="master-console">
+          <div class="master-console-head">
+            <div class="master-badge-wrap">
+              <span class="master-crown">✦ 大宝高人秘镜</span>
+              <span class="master-sub-tip">仅主理人可见 · 切至「沙龙访客模式」自动隐藏</span>
+            </div>
+            <div class="master-console-tabs">
+              <button type="button" class="mc-tab active" data-mc="ai-secret" id="mc-tab-ai-label">✨ AI 深度解牌</button>
+              <button type="button" class="mc-tab" data-mc="patterns">🔮 联动密码</button>
+              <button type="button" class="mc-tab" data-mc="salon-note" id="mc-tab-note-label">💌 专属手记</button>
+            </div>
+          </div>
+
+          <!-- 子面板 1（默认首显）：AI 紧扣问题深度解读 / 幕后秘参（点击按钮生成） -->
+          <div class="mc-panel active" id="mc-panel-ai-secret">
+            <div class="ai-tone-row" id="ai-tone-row">
+              <span class="ai-tone-label">解牌语气：</span>
+              <div class="ai-tone-pills">
+                <button type="button" class="tone-pill active" data-tone="gentle">🌙 温柔疗愈</button>
+                <button type="button" class="tone-pill" data-tone="direct">⚡ 清醒直球</button>
+                <button type="button" class="tone-pill" data-tone="mystic">✦ 神秘沙龙</button>
+              </div>
+            </div>
+            <div class="ai-bar">
+              <div class="ai-provider-status" id="ai-status-secret">紧扣你的问题串联整组牌面暗线，点击按钮开始深度解读</div>
+              <div class="ai-bar-btns">
+                <button type="button" class="btn-primary btn-sm" id="btn-gen-ai-secret">✦ 生成 AI 高维解读</button>
+              </div>
+            </div>
+            <!-- 若抽牌前留空了问题，翻牌后仍可随时补一句再让 AI 精准聚焦 -->
+            <div class="ai-late-question-bar" id="ai-late-question-bar" hidden>
+              <label class="late-q-label" for="ai-late-question-input">✦ 刚刚是心里默念？补一句具体问题，AI 解牌会精准很多：</label>
+              <div class="late-q-row">
+                <input type="text" id="ai-late-question-input" maxlength="80" placeholder="例如：这件事接下来怎么发展？" autocomplete="off" />
+                <button type="button" class="btn-mini accent" id="btn-apply-late-question">补录并聚焦</button>
+              </div>
+            </div>
+            <div class="ai-output-box" id="ai-secret-output">
+              <p class="ai-placeholder">点击上方按钮，AI 会紧扣你写下的具体问题与全部牌面位置联动，为你展开量身定制的深度回应，并支持继续追问。</p>
+            </div>
+            <!-- AI 多轮追问区（首轮解读生成后自动展开） -->
+            <div class="ai-followup-area" id="ai-followup-area" hidden>
+              <div class="ai-followup-thread" id="ai-followup-thread"></div>
+              <div class="ai-followup-bar">
+                <input type="text" id="ai-followup-input" maxlength="120" placeholder="继续围绕这组牌追问一句…" autocomplete="off" />
+                <button type="button" class="btn-primary btn-sm" id="btn-send-followup">发送追问</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子面板 2：离线高阶牌阵联动密码 -->
+          <div class="mc-panel" id="mc-panel-patterns" hidden>
+            <div class="master-patterns-grid" id="master-patterns-grid"></div>
+            <div class="master-hooks-box" id="master-hooks-box"></div>
+          </div>
+
+          <!-- 子面板 3：专属手记（自留或发给朋友） -->
+          <div class="mc-panel" id="mc-panel-salon-note" hidden>
+            <div class="ai-bar">
+              <div class="ai-provider-status" id="salon-note-tip">手记内容可直接印在分享图上，不填称呼默认自然以「你」开头</div>
+              <div class="ai-bar-btns">
+                <button type="button" class="btn-mini accent" id="btn-gen-ai-client">✨ AI 润色专属手记</button>
+                <button type="button" class="btn-primary btn-sm" id="btn-export-salon-poster">✦ 生成手记分享图</button>
+              </div>
+            </div>
+            <textarea id="salon-note-editor" class="salon-note-editor" rows="6" placeholder="在这里写下你的专属结语，或点击「AI 润色专属手记」一键生成温柔通透的手记再微调…"></textarea>
+          </div>
+        </section>
+
+        <!-- 访客模式下的专属沙龙手记展示框（当大宝写好手记后切访客展示） -->
+        <div class="guest-salon-note-card salon-only" id="guest-salon-note-card" hidden>
+          <div class="synthesis-title" id="guest-note-heading">✧ 专属解牌手记</div>
+          <p class="synthesis-text" id="guest-note-body"></p>
+        </div>
+
+        <!-- 整体能量洞察 -->
+        <div class="synthesis-card" id="synthesis-card"></div>
+
+        <!-- 逐张牌深度解读列表 -->
+        <div class="cards-reading-list" id="cards-reading-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：实体牌快捷录入（仅主理人） ==================== -->
+    <section class="view-section" id="view-physical" hidden>
+      <div class="physical-wrapper">
+        <div class="hero-intro">
+          <div class="ornament-divider">
+            <span></span><i>◈</i><span></span>
+          </div>
+          <h2 class="hero-heading">实体玫瑰金韦特 · 快捷录入台</h2>
+          <p class="hero-desc">用桌上的实体牌抽完后，几秒点选牌面即可开启高人秘参、AI 深度解读与精美电子沙龙报告</p>
+        </div>
+
+        <div class="sitter-bar" style="margin-bottom:14px;">
+          <div class="sitter-mode-pills">
+            <button type="button" class="phys-for-pill sitter-pill active" data-phys-for="self">为自己复盘</button>
+            <button type="button" class="phys-for-pill sitter-pill" data-phys-for="friend">为朋友解牌</button>
+          </div>
+          <div class="sitter-name-wrap" id="phys-sitter-wrap" hidden>
+            <label for="phys-sitter-input">对方称呼：</label>
+            <input type="text" id="phys-sitter-input" maxlength="16" placeholder="选填，留空默认「你」" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="physical-setup-row" style="grid-template-columns: 1fr 2fr;">
+          <div class="phys-field">
+            <label for="phys-spread-select">选择对应牌阵</label>
+            <select id="phys-spread-select"></select>
+          </div>
+          <div class="phys-field wide">
+            <label for="phys-question-input">本次问卜问题 <span class="label-opt">（写下后解牌更聚焦）</span></label>
+            <input type="text" id="phys-question-input" maxlength="80" placeholder="比如：这件事接下来一个月怎么发展？（也可留空直接录入）" />
+          </div>
+        </div>
+
+        <div class="choice-options-bar" id="phys-choice-options-bar" hidden>
+          <div class="choice-opt-head">✦ 二选一具体选项（选填，牌位与 AI 将直接代入对比）</div>
+          <div class="choice-opt-grid">
+            <div class="choice-opt-field">
+              <label for="phys-choice-a">选项 A</label>
+              <input type="text" id="phys-choice-a" maxlength="18" placeholder="如：留下继续做" autocomplete="off" />
+            </div>
+            <div class="choice-opt-field">
+              <label for="phys-choice-b">选项 B</label>
+              <input type="text" id="phys-choice-b" maxlength="18" placeholder="如：跳槽换环境" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 实体牌槽位 -->
+        <div class="phys-slots-board">
+          <div class="phys-slots-head">
+            <span>点击槽位切换当前录入位 · 点击已选卡牌下方的按钮可一键切<strong>正/逆位</strong></span>
+            <button type="button" class="btn-mini subtle" id="btn-phys-clear">清空重选</button>
+          </div>
+          <div class="phys-slots-row" id="phys-slots-row"></div>
+          <div class="phys-launch-bar">
+            <button type="button" class="btn-primary btn-lg" id="btn-phys-launch" disabled>
+              <span>✦ 开启高人解牌与电子报告</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 极速选牌器 -->
+        <div class="phys-picker-box">
+          <div class="phys-picker-controls">
+            <div class="suit-filters" id="phys-suit-filters">
+              <button class="filter-pill active" data-suit="all">全部 78</button>
+              <button class="filter-pill" data-suit="major">大阿卡纳</button>
+              <button class="filter-pill" data-suit="wands">权杖</button>
+              <button class="filter-pill" data-suit="cups">圣杯</button>
+              <button class="filter-pill" data-suit="swords">宝剑</button>
+              <button class="filter-pill" data-suit="pentacles">星币</button>
+            </div>
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input type="text" id="phys-card-search" placeholder="快搜牌名或别名（如愚者、钱币十、宝剑A）" />
+              <button type="button" class="clear-input-btn" id="clear-phys-search" title="清空" hidden>×</button>
+            </div>
+          </div>
+          <div class="phys-picker-grid" id="phys-picker-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：每日指引 ==================== -->
+    <section class="view-section" id="view-daily" hidden>
+      <div class="daily-wrapper">
+        <div class="daily-header">
+          <div class="daily-date-pill" id="daily-date-label"></div>
+          <h2 class="hero-heading" id="daily-heading">大宝的今日守护牌</h2>
+          <p class="hero-desc">每天抽取一张专属指引牌，带着温柔与底气开启新的一天</p>
+        </div>
+
+        <div class="daily-stage" id="daily-stage">
+          <div class="daily-unflipped" id="daily-unflipped">
+            <div class="daily-card-hero tarot-card-shell" id="daily-card-trigger" role="button" tabindex="0" aria-label="抽取今日指引牌">
+              <div class="card-3d-inner">
+                <div class="card-face card-back"></div>
+              </div>
+              <div class="card-foil-glare"></div>
+            </div>
+            <p class="daily-hint">轻触牌背，揭晓今天宇宙给你的小纸条</p>
+            <button class="btn-primary" id="btn-draw-daily">✦ 抽取今日指引</button>
+          </div>
+
+          <div class="daily-revealed" id="daily-revealed" hidden>
+            <div class="daily-card-showcase">
+              <div class="daily-card-column">
+                <div class="tarot-card-shell large flipped" id="daily-result-card"></div>
+                <div class="daily-card-tools">
+                  <button class="btn-mini" id="btn-daily-compare">切换彩图对照</button>
+                  <button class="btn-mini" id="btn-daily-share">生成日签图</button>
+                  <button class="btn-mini subtle" id="btn-daily-redraw">重新抽一张</button>
+                </div>
+              </div>
+              <div class="daily-detail-column" id="daily-detail-content"></div>
+            </div>
+
+            <!-- 晨间小仪式扩展区：今日心境记一笔存日记 + 可选 AI 贴身今日小叮嘱 -->
+            <div class="daily-ritual-panel master-only" id="daily-ritual-panel">
+              <div class="daily-ritual-box">
+                <div class="daily-ritual-head">
+                  <span>✨ 今日专属 AI 晨间小叮嘱</span>
+                  <span class="daily-ritual-sub">写一件今天最挂心的事，让牌面陪你轻声叮嘱一句</span>
+                </div>
+                <div class="late-q-row">
+                  <input type="text" id="daily-ai-focus-input" maxlength="60" placeholder="如：下午面试 / 今天想推进的小计划（也可留空）" autocomplete="off" />
+                  <button type="button" class="btn-mini accent" id="btn-gen-daily-ai">✨ 生成今日叮嘱</button>
+                </div>
+                <div class="daily-ai-output" id="daily-ai-output" hidden></div>
+              </div>
+
+              <div class="daily-ritual-box">
+                <div class="daily-ritual-head">
+                  <span>☾ 记一句今日心境</span>
+                  <button type="button" class="btn-mini" id="btn-save-daily-journal">☾ 存入占卜日记</button>
+                </div>
+                <textarea id="daily-mood-input" class="daily-mood-textarea" rows="2" maxlength="160" placeholder="此刻的心情、清晨的小念头，或给今天自己的一个小约定…"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 4：78张图鉴 & 大宝专属速成手记 ==================== -->
+    <section class="view-section" id="view-library" hidden>
+      <div class="library-header">
+        <div class="library-mode-switch master-only" id="library-mode-switch">
+          <button type="button" class="lib-mode-pill active" data-lmode="deck">❖ 78张牌义图鉴</button>
+          <button type="button" class="lib-mode-pill" data-lmode="guide">✦ 大宝速成手记</button>
+        </div>
+
+        <div id="library-deck-header">
+          <h2 class="hero-heading">经典韦特 78 张全图鉴</h2>
+          <p class="hero-desc">点击任意一张牌查看高清大图、正逆位完整牌义与原版彩图对照</p>
+          <div class="library-controls">
+            <div class="suit-filters" id="suit-filters">
+              <button class="filter-pill active" data-suit="all">全部 78</button>
+              <button class="filter-pill" data-suit="major">大阿卡纳 22</button>
+              <button class="filter-pill" data-suit="wands">权杖 · 火 14</button>
+              <button class="filter-pill" data-suit="cups">圣杯 · 水 14</button>
+              <button class="filter-pill" data-suit="swords">宝剑 · 风 14</button>
+              <button class="filter-pill" data-suit="pentacles">星币 · 土 14</button>
+            </div>
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input type="text" id="library-search" placeholder="搜牌名、别名或关键词（如星星、钱币十、宝剑A）" />
+              <button type="button" class="clear-input-btn" id="clear-library-search" title="清空" hidden>×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="library-grid" id="library-grid"></div>
+
+      <!-- 大宝专属塔罗速成手记（仅主理人模式可见） -->
+      <div class="dabao-guide-panel master-only" id="dabao-guide-panel" hidden>
+        <div class="guide-hero">
+          <h2 class="hero-heading">大宝的 3 分钟塔罗速成手记</h2>
+          <p class="hero-desc">专为你的「花之密语 · 玫瑰金韦特」整理，轻松从入门到像高人一样优雅解牌</p>
+        </div>
+
+        <div class="guide-cards-grid">
+          <details class="guide-card" open>
+            <summary><span class="guide-num">01</span> 10 秒看懂 78 张牌的结构与四元素</summary>
+            <div class="guide-body">
+              <p>你手上的玫瑰金韦特是 <strong>1909 经典莱德-韦特体系</strong>，全套 78 张分为两部分：</p>
+              <ul>
+                <li><strong>22 张大阿卡纳（0 愚人 → XXI 世界）</strong>：代表人生重要转折、大课题与深层心理变化。牌阵里大阿卡纳越多，说明这件事越有分量。</li>
+                <li><strong>56 张小阿卡纳（四花色各 14 张）</strong>：反映日常推进、情绪和可控细节：
+                  <br>• <strong>🔥 权杖（火）</strong>：热情、行动力、冲劲、事业拓展
+                  <br>• <strong>💧 圣杯（水）</strong>：感情、直觉、情绪安全感、人际滋养
+                  <br>• <strong>🌬️ 宝剑（风）</strong>：理智、沟通、思虑内耗、果断决策
+                  <br>• <strong>🌿 星币（土）</strong>：金钱、现实落地、工作积累、踏实稳定
+                </li>
+                <li><strong>宫廷牌速记</strong>：侍从（萌芽/消息）→ 骑士（冲锋/行动）→ 皇后（内在滋养/阴性成熟）→ 国王（外在掌控/阳性能量）。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="guide-card">
+            <summary><span class="guide-num">02</span> 正逆位 & 吓人牌面（死神/高塔/宝剑十）的温柔真相</summary>
+            <div class="guide-body">
+              <p><strong>逆位 ≠ 倒霉或失败！</strong>记住 4 个词就能秒懂所有逆位：<strong>向内收起、节奏延迟、能量过度、提醒修正</strong>。</p>
+              <ul>
+                <li><strong>死神（Death）</strong>：绝不是字面意思，而是“旧阶段自然落幕，腾出空间迎接全新开始”的蜕变好牌。</li>
+                <li><strong>高塔（The Tower）</strong>：打破原本不稳固的假象或误会，痛快清零隐患才能重建更踏实的局面。</li>
+                <li><strong>恶魔（The Devil）</strong>：提醒看清执念、上头诱惑或消耗型习惯——锁链其实很松，你随时能自己摘下。</li>
+                <li><strong>宝剑十（Ten of Swords）</strong>：最累的低谷已经触底，画面远方就是金色日出，接下来都是上坡路。</li>
+              </ul>
+              <p class="guide-tip">✧ 小技巧：玫瑰金蚀刻版弱化了原画颜色，想看经典韦特色彩线索时，点任意牌面里的「切至经典彩图对照」就能秒看原画！</p>
+            </div>
+          </details>
+
+          <details class="guide-card">
+            <summary><span class="guide-num">03</span> 3 步给朋友解出「高人感」的实战心法</summary>
+            <div class="guide-body">
+              <ol>
+                <li><strong>先定大调，别背词典</strong>：开牌先看「🔮 联动密码」里的元素缺口和灵魂主牌——比如“水风多缺土”，一句“你心里想了很多、情绪在翻涌，但现实还没落地迈步对吗”，瞬间拿捏全场。</li>
+                <li><strong>用 1 句灵魂反问破冰</strong>：点开「✨ AI 幕后秘参」，挑一句温柔又直击要害的反问顺嘴问出去，等朋友点头说出细节，你再顺着牌面往下讲。</li>
+                <li><strong>留一份精致手记收尾</strong>：点「💌 沙龙手记 → AI 润色专属手记」，按自己的口吻微调两句，一键生成<strong>纯净沙龙签发图</strong>发给对方（完全不露私密昵称），仪式感与高级感直接拉满！</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="guide-card">
+            <summary><span class="guide-num">04</span> 手机 & 实体玫瑰金韦特的 4 种最佳玩法</summary>
+            <div class="guide-body">
+              <ul>
+                <li><strong>自己日常玩</strong>：早上抽一张「☀ 每日指引」，有纠结问题就在「✦ 开始占卜」写下具体问题抽牌，点「✨ AI 深度解牌」还能继续多轮追问深聊，顺手存进「☾ 占卜日记」以后打卡应验。</li>
+                <li><strong>联动实体牌</strong>：桌上用实体玫瑰金韦特抽完牌，点底部「◈ 实体牌」几秒点选对应牌面和正逆位，立刻获得高人联动分析、AI 深度解牌和精美电子海报。</li>
+                <li><strong>面对面帮朋友算</strong>：选「为朋友解牌」→ 点「🤝 递给朋友抽牌」，自动隐身成纯净沙龙递给TA亲手抽，抽完交还你解锁揭晓。</li>
+                <li><strong>微信异地帮朋友算</strong>：选「为朋友解牌」→ 点「💌 微信发链接让朋友抽」，朋友在自己微信亲手抽完把回执发回给你，你点开链接或粘回执就能 1:1 还原TA的牌阵开解！</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 5：占卜日记（仅主理人） ==================== -->
+    <section class="view-section" id="view-journal" hidden>
+      <div class="journal-header">
+        <div>
+          <h2 class="hero-heading">大宝的占卜日记</h2>
+          <p class="hero-desc">珍藏每一次抽牌记录、AI 秘参与复盘心得（支持一键导出备份，换手机也不丢）</p>
+        </div>
+        <div class="journal-header-actions">
+          <button class="btn-mini" id="btn-export-backup">↓ 导出备份</button>
+          <button class="btn-mini" id="btn-import-backup">↑ 导入恢复</button>
+          <button class="btn-mini danger-subtle" id="btn-clear-journal" hidden>清空全部记录</button>
+          <input type="file" id="backup-file-input" accept="application/json,.json" hidden />
+        </div>
+      </div>
+      <div class="journal-backup-nudge" id="journal-backup-nudge" hidden>
+        <span id="journal-backup-nudge-text">✦ 已有珍贵占卜日记尚未备份，建议一键导出以防清理缓存丢失</span>
+        <div class="nudge-actions">
+          <button type="button" class="btn-mini accent" id="btn-nudge-export">↓ 立即备份</button>
+          <button type="button" class="btn-mini subtle" id="btn-nudge-dismiss">稍后</button>
+        </div>
+      </div>
+      <div class="journal-energy-profile" id="journal-energy-profile" hidden></div>
+      <div class="journal-list" id="journal-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p id="footer-brand-line">✦ 大宝专属的塔罗世界 · 经典莱德-韦特 78 张玫瑰金蚀刻珍藏版 ✦</p>
+    <p class="footer-note">塔罗是照见内心的一面温柔镜子，愿每一张牌都带给你清醒、勇气与偏爱</p>
+  </footer>
+
+  <!-- ==================== 牌面详情弹窗 ==================== -->
+  <div class="modal-overlay" id="card-modal" hidden>
+    <div class="modal-sheet card-detail-modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="close-card-modal" aria-label="关闭">×</button>
+      <div class="modal-card-layout" id="modal-card-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 精美分享图预览弹窗（双版切换） ==================== -->
+  <div class="modal-overlay" id="poster-modal" hidden>
+    <div class="modal-sheet poster-modal-sheet" role="dialog" aria-modal="true">
+      <button class="modal-close" id="close-poster-modal" aria-label="关闭">×</button>
+      <h3 class="poster-modal-title">✦ 专属玫瑰金占卜结果卡</h3>
+      <div class="poster-style-tabs master-only" id="poster-style-tabs">
+        <button type="button" class="orient-tab active" data-poster-mode="salon">✦ 纯净沙龙版</button>
+        <button type="button" class="orient-tab" data-poster-mode="personal">☾ 大宝珍藏版</button>
+      </div>
+      <p class="poster-modal-tip" id="poster-modal-tip">对外签发版已隐去私密昵称，可直接发给朋友保存留念</p>
+      <div class="poster-preview-wrap" id="poster-preview-wrap">
+        <img id="poster-preview-img" alt="占卜结果分享图" />
+      </div>
+      <p class="poster-wechat-hint" id="poster-wechat-hint">✦ 手机 / 微信内请直接<strong>长按上方图片</strong>保存至相册或转发给朋友</p>
+      <div class="poster-modal-actions" style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button class="btn-secondary" id="btn-copy-poster-note" hidden>📋 复制配文手记</button>
+        <button class="btn-primary" id="btn-download-poster">↓ 保存高清图片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 偏好设置弹窗（清爽两标签，AI 配置隐藏为暗门） ==================== -->
+  <div class="modal-overlay" id="settings-modal" hidden>
+    <div class="modal-sheet settings-modal-sheet" role="dialog" aria-modal="true">
+      <button class="modal-close" id="close-settings-modal" aria-label="关闭">×</button>
+      <h3 class="settings-title" id="settings-title-trigger">⚙ 偏好设置</h3>
+      <p class="settings-sub">所有偏好与日记仅保存在本机浏览器中，安全私密</p>
+
+      <div class="settings-tabs two-tabs" id="settings-tabs">
+        <button type="button" class="set-tab active" data-stab="salon">✦ 沙龙与暗码</button>
+        <button type="button" class="set-tab" data-stab="backup">☾ 备份与桌面</button>
+        <button type="button" class="set-tab" data-stab="ai" id="hidden-ai-tab" hidden>✨ 引擎配置</button>
+      </div>
+
+      <!-- Tab 1：对外沙龙名片 & 主理人暗码（默认首显） -->
+      <div class="settings-tab-panel active" id="stab-panel-salon">
+        <div class="settings-section clean">
+          <div class="set-field full">
+            <label for="set-salon-name">对外沙龙名称（访客模式与海报顶部展示）</label>
+            <input type="text" id="set-salon-name" maxlength="24" placeholder="花之密语 · 塔罗沙龙" />
+          </div>
+          <div class="set-field full" style="margin-top:12px;">
+            <label for="set-salon-seal">对外海报底部落款</label>
+            <input type="text" id="set-salon-seal" maxlength="20" placeholder="花之密语 · 塔罗手记" />
+          </div>
+          <div class="set-field full" style="margin-top:12px;">
+            <label for="set-master-pin">主理人 4 位解锁暗码（留空则一键免密切回）</label>
+            <input type="password" id="set-master-pin" maxlength="4" inputmode="numeric" placeholder="可选，4 位数字如 0520" />
+          </div>
+          <div class="set-toggle-row" style="margin-top:14px;">
+            <div>
+              <strong class="backup-row-title" style="font-size:0.84rem; margin-bottom:1px;">入场仪式感封面</strong>
+              <span class="set-hint">每次新打开网页时展示玫瑰金星月开屏封面</span>
+            </div>
+            <label class="switch-label">
+              <input type="checkbox" id="set-show-cover" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2：备份迁移与手机桌面安装 -->
+      <div class="settings-tab-panel" id="stab-panel-backup" hidden>
+        <div class="settings-section clean">
+          <div class="backup-card-row">
+            <div>
+              <strong class="backup-row-title">占卜日记与配置备份</strong>
+              <p class="set-hint">换手机或切换浏览器时，可一键导出 JSON 文件再导入恢复，不丢记录。</p>
+            </div>
+            <div class="backup-row-btns">
+              <button type="button" class="btn-mini accent" id="btn-settings-export">↓ 导出备份</button>
+              <button type="button" class="btn-mini" id="btn-settings-import">↑ 导入恢复</button>
+            </div>
+          </div>
+          <div class="backup-card-row" style="margin-top:14px; padding-top:14px; border-top:1px dashed rgba(223,160,144,0.18);">
+            <div>
+              <strong class="backup-row-title">添加到手机桌面（App 模式）</strong>
+              <p class="set-hint">生成独立玫瑰金星月图标，全屏无地址栏、弱网离线秒开。</p>
+            </div>
+            <div class="backup-row-btns">
+              <button type="button" class="btn-mini" id="btn-install-app">📲 查看安装指引</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 隐藏维护面板：连点「⚙ 偏好设置」标题 5 次唤出，方便日后更换 Key -->
+      <div class="settings-tab-panel" id="stab-panel-ai" hidden>
+        <div class="settings-section clean">
+          <div class="set-field full">
+            <label for="set-ai-provider">选择服务商</label>
+            <select id="set-ai-provider"></select>
+            <p class="set-hint" id="set-ai-hint"></p>
+          </div>
+          <div class="set-field full" style="margin-top:12px;">
+            <label for="set-ai-key">API Key</label>
+            <div class="key-input-wrap">
+              <input type="password" id="set-ai-key" placeholder="粘贴 API Key" autocomplete="off" />
+              <button type="button" class="btn-mini" id="btn-toggle-key-vis">显示</button>
+            </div>
+          </div>
+          <details class="advanced-fold">
+            <summary>高级选项（切换模型 / 自定义代理地址）</summary>
+            <div class="advanced-fold-body">
+              <div class="set-field full">
+                <label for="set-ai-model">模型名称</label>
+                <input type="text" id="set-ai-model" placeholder="deepseek-chat" />
+                <div class="model-quick-chips" id="model-quick-chips"></div>
+              </div>
+              <div class="set-field full" style="margin-top:10px;">
+                <label for="set-ai-baseurl">接口地址（Base URL / 反代）</label>
+                <input type="text" id="set-ai-baseurl" placeholder="https://api.deepseek.com/chat/completions" />
+              </div>
+            </div>
+          </details>
+          <div class="settings-test-row">
+            <button type="button" class="btn-secondary btn-sm" id="btn-test-ai">⚡ 测试连接</button>
+            <span class="test-ai-result" id="test-ai-result"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        <button type="button" class="btn-primary" id="btn-save-settings">✓ 保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 手机安装成桌面 App 引导弹窗 ==================== -->
+  <div class="modal-overlay" id="install-modal" hidden>
+    <div class="modal-sheet install-modal-sheet" role="dialog" aria-modal="true">
+      <button class="modal-close" id="close-install-modal" aria-label="关闭">×</button>
+      <div class="install-hero">
+        <img src="assets/icon-192.png" alt="花之密语塔罗图标" class="install-app-icon" />
+        <h3 class="install-title">安装为手机桌面 App</h3>
+        <p class="install-sub">全屏无地址栏、离线秒开、桌面图标优雅精致，和独立 App 一样顺手</p>
+      </div>
+      <div class="install-steps-box" id="install-steps-box"></div>
+      <div class="install-actions" id="install-native-wrap" hidden>
+        <button type="button" class="btn-primary" id="btn-trigger-native-install">⬇ 立即安装到桌面</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 主理人 4 位暗码解锁弹窗 ==================== -->
+  <div class="modal-overlay" id="pin-modal" hidden>
+    <div class="modal-sheet pin-modal-sheet" role="dialog" aria-modal="true">
+      <button class="modal-close" id="close-pin-modal" aria-label="关闭">×</button>
+      <div class="pin-emblem">✦</div>
+      <h3 class="pin-title">主理人秘镜解锁</h3>
+      <p class="pin-sub">请输入 4 位专属暗码进入高人视角</p>
+      <div class="pin-dots" id="pin-dots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <p class="pin-error" id="pin-error" hidden>暗码不对，请重试</p>
+      <div class="pin-keypad" id="pin-keypad">
+        <button type="button" data-k="1">1</button>
+        <button type="button" data-k="2">2</button>
+        <button type="button" data-k="3">3</button>
+        <button type="button" data-k="4">4</button>
+        <button type="button" data-k="5">5</button>
+        <button type="button" data-k="6">6</button>
+        <button type="button" data-k="7">7</button>
+        <button type="button" data-k="8">8</button>
+        <button type="button" data-k="9">9</button>
+        <button type="button" data-k="clear" class="key-fn">清空</button>
+        <button type="button" data-k="0">0</button>
+        <button type="button" data-k="del" class="key-fn">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 微信异地邀请朋友抽牌 & 还原回执弹窗 ==================== -->
+  <div class="modal-overlay" id="invite-modal" hidden>
+    <div class="modal-sheet invite-modal-sheet" role="dialog" aria-modal="true">
+      <button class="modal-close" id="close-invite-modal" aria-label="关闭">×</button>
+      <h3 class="settings-title" id="invite-modal-title">💌 微信异地邀请朋友抽牌</h3>
+      <p class="settings-sub" id="invite-modal-sub">朋友在自己微信点开链接即可亲自洗牌抽牌，抽完把回执发回给你即可 1:1 还原牌阵</p>
+
+      <div id="invite-send-panel">
+        <textarea id="invite-share-text" class="salon-note-editor" rows="4" readonly></textarea>
+        <div class="invite-modal-actions">
+          <button type="button" class="btn-primary" id="btn-copy-invite">📋 一键复制邀请发微信</button>
+        </div>
+      </div>
+
+      <div id="invite-receive-panel" hidden>
+        <textarea id="receipt-paste-input" class="salon-note-editor" rows="4" placeholder="把朋友发回给你的整段微信抽牌回执（或还原链接）直接粘贴到这里…"></textarea>
+        <div class="invite-modal-actions">
+          <button type="button" class="btn-primary" id="btn-parse-receipt">✦ 立即还原朋友抽出的牌阵</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 轻提示 -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="js/tarot-data.js?v=4.0"></script>
+  <script src="js/master-ai.js?v=4.0"></script>
+  <script src="js/app.js?v=4.0"></script>
+</body>
+</html>
