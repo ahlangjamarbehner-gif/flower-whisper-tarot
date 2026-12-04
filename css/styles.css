@@ -2203,9 +2203,9 @@ body.mode-salon .mode-switch-btn {
 
 .physical-setup-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.6fr;
+  grid-template-columns: 1fr 1.8fr;
   gap: 14px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .phys-field {
@@ -5100,4 +5100,66 @@ body.theme-light .soul-card-badge {
   .spread-grid .spread-card:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
+
+  /* v4.2 实体牌录入台手机端彻底防挤占、防裁切、去嵌套滚动条 */
+  .physical-setup-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .phys-field select,
+  .phys-field input {
+    width: 100%;
+    font-size: 0.86rem;
+  }
+
+  .phys-slots-board {
+    padding: 14px 12px;
+  }
+
+  .phys-slots-row {
+    gap: 10px;
+  }
+
+  .phys-slot {
+    width: 96px;
+    padding: 8px 6px;
+    gap: 5px;
+  }
+
+  .phys-slot-thumb {
+    width: 78px;
+    height: 134px;
+    padding: 6px;
+    text-align: center;
+    line-height: 1.35;
+    font-size: 0.72rem;
+  }
+
+  .phys-slot-actions {
+    gap: 4px;
+  }
+
+  .phys-slot-actions .btn-mini {
+    padding: 4px 7px !important;
+    font-size: 0.72rem !important;
+  }
+
+  .phys-picker-grid {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+}
+
+.phys-slot-thumb {
+  text-align: center;
+  padding: 6px;
+  line-height: 1.4;
+}
+
+body.theme-light .phys-slot-thumb {
+  background: rgba(182, 113, 97, 0.06);
+  border-color: rgba(182, 113, 97, 0.34);
+  color: #8f5c51;
 }

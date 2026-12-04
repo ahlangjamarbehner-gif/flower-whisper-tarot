@@ -1999,7 +1999,7 @@
         return `
           <div class="phys-slot ${active}" data-pslot="${idx}">
             <div style="font-size:0.78rem; color:var(--rg-light); text-align:center;">${idx + 1}. ${pos.title}</div>
-            <div class="phys-slot-thumb">点击下方选牌</div>
+            <div class="phys-slot-thumb">点下方选牌</div>
             <div style="font-size:0.71rem; color:var(--text-muted); text-align:center; line-height:1.35;">${escapeHtml(pos.hint)}</div>
           </div>
         `;

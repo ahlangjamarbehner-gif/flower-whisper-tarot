@@ -15,7 +15,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/styles.css?v=4.1" />
+  <link rel="stylesheet" href="css/styles.css?v=4.2" />
   <script>
     // 首屏渲染前同步应用默认浅色主题与沙龙访客模式，避免闪屏
     (function () {
@@ -429,14 +429,14 @@
           </div>
         </div>
 
-        <div class="physical-setup-row" style="grid-template-columns: 1fr 2fr;">
+        <div class="physical-setup-row">
           <div class="phys-field">
             <label for="phys-spread-select">选择对应牌阵</label>
             <select id="phys-spread-select"></select>
           </div>
           <div class="phys-field wide">
             <label for="phys-question-input">本次问卜问题 <span class="label-opt">（写下后解牌更聚焦）</span></label>
-            <input type="text" id="phys-question-input" maxlength="80" placeholder="比如：这件事接下来一个月怎么发展？（也可留空直接录入）" />
+            <input type="text" id="phys-question-input" maxlength="80" placeholder="比如：这件事接下来怎么发展？（留空也可录入）" />
           </div>
         </div>
 
@@ -481,7 +481,7 @@
             </div>
             <div class="search-box">
               <span class="search-icon">⌕</span>
-              <input type="text" id="phys-card-search" placeholder="快搜牌名或别名（如愚者、钱币十、宝剑A）" />
+              <input type="text" id="phys-card-search" placeholder="搜牌名/别名（愚者、钱币十、宝剑A）" />
               <button type="button" class="clear-input-btn" id="clear-phys-search" title="清空" hidden>×</button>
             </div>
           </div>
@@ -573,7 +573,7 @@
             </div>
             <div class="search-box">
               <span class="search-icon">⌕</span>
-              <input type="text" id="library-search" placeholder="搜牌名、别名或关键词（如星星、钱币十、宝剑A）" />
+              <input type="text" id="library-search" placeholder="搜牌名/别名/关键词（星星、钱币十、宝剑A）" />
               <button type="button" class="clear-input-btn" id="clear-library-search" title="清空" hidden>×</button>
             </div>
           </div>
@@ -885,8 +885,8 @@
   <!-- Toast 轻提示 -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script src="js/tarot-data.js?v=4.0"></script>
-  <script src="js/master-ai.js?v=4.0"></script>
-  <script src="js/app.js?v=4.0"></script>
+  <script src="js/tarot-data.js?v=4.2"></script>
+  <script src="js/master-ai.js?v=4.2"></script>
+  <script src="js/app.js?v=4.2"></script>
 </body>
 </html>
