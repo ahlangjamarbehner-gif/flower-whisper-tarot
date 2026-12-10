@@ -15,11 +15,11 @@
     showCover: true,
     lastBackupCount: 0,
     ai: {
-      provider: 'deepseek',
-      protocol: 'openai',
-      baseUrl: 'https://api.deepseek.com/chat/completions',
+      provider: 'flower_proxy',
+      protocol: 'proxy',
+      baseUrl: 'https://flower-whisper-tarot.netlify.app/.netlify/functions/tarot-ai',
       model: 'deepseek-chat',
-      apiKey: 'sk-e9eb0819d3f9444a8eb6830d5d899b78'
+      apiKey: ''
     }
   };
 
@@ -454,15 +454,24 @@
     try {
       const savedSet = JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || 'null');
       if (savedSet) {
-        const mergedAi = { ...DEFAULT_SETTINGS.ai, ...(savedSet.ai || {}) };
-        if (!mergedAi.apiKey || !mergedAi.apiKey.trim()) {
-          mergedAi.apiKey = DEFAULT_SETTINGS.ai.apiKey;
-        }
+        const rawAi = savedSet.ai || {};
+        const oldKey = String(rawAi.apiKey || '').trim();
+        const isLegacyRevoked = oldKey.endsWith('5d899b78');
+        const needsAutoMigrate =
+          isLegacyRevoked ||
+          (!rawAi.provider) ||
+          (rawAi.provider === 'deepseek' && !oldKey);
+        const mergedAi = needsAutoMigrate
+          ? { ...DEFAULT_SETTINGS.ai }
+          : { ...DEFAULT_SETTINGS.ai, ...rawAi };
         state.settings = {
           ...DEFAULT_SETTINGS,
           ...savedSet,
           ai: mergedAi
         };
+        if (needsAutoMigrate) {
+          localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(state.settings));
+        }
       }
     } catch (_) {}
 
@@ -1777,9 +1786,15 @@
   }
 
   // ==================== AI 双轨流式解牌 ====================
+  function isAIConfigured() {
+    const ai = state.settings?.ai || {};
+    if (ai.protocol === 'proxy' || ai.provider === 'flower_proxy') return true;
+    return Boolean(ai.apiKey && ai.apiKey.trim());
+  }
+
   async function runAIReading(mode) {
-    if (!state.settings.ai.apiKey || !state.settings.ai.apiKey.trim()) {
-      showToast('请先在设置中填入 AI API Key（支持 DeepSeek / 智谱 / Gemini 等）');
+    if (!isAIConfigured()) {
+      showToast('请先在设置中填入 AI API Key（或切回默认免密通道）');
       openSettingsModal();
       return;
     }
@@ -1886,8 +1901,8 @@
     const btn = document.getElementById('btn-send-followup');
     const q = input.value.trim();
     if (!q || !state.aiSecretText) return;
-    if (!state.settings.ai.apiKey || !state.settings.ai.apiKey.trim()) {
-      showToast('请先在设置中配置 AI API Key');
+    if (!isAIConfigured()) {
+      showToast('请先在设置中配置 AI API Key（或切回默认免密通道）');
       openSettingsModal();
       return;
     }
@@ -2295,8 +2310,8 @@
     if (!state.dailyRecord) return;
     const card = getCardById(state.dailyRecord.cardId);
     if (!card) return;
-    if (!state.settings.ai.apiKey || !state.settings.ai.apiKey.trim()) {
-      showToast('请先在设置中配置 AI API Key');
+    if (!isAIConfigured()) {
+      showToast('请先在设置中配置 AI API Key（或切回默认免密通道）');
       return;
     }
     const focusInput = document.getElementById('daily-ai-focus-input');
@@ -3090,7 +3105,7 @@
     const coverCheck = document.getElementById('set-show-cover');
     if (coverCheck) coverCheck.checked = state.settings.showCover !== false;
 
-    sel.value = state.settings.ai.provider || 'deepseek';
+    sel.value = state.settings.ai.provider || 'flower_proxy';
     document.getElementById('set-ai-baseurl').value = state.settings.ai.baseUrl || '';
     document.getElementById('set-ai-model').value = state.settings.ai.model || '';
     document.getElementById('set-ai-key').value = state.settings.ai.apiKey || '';

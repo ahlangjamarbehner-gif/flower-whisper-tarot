@@ -4,6 +4,16 @@
 
   // ==================== 主流 AI 厂商一键预设 ====================
   const AI_PRESETS = {
+    flower_proxy: {
+      id: 'flower_proxy',
+      name: '花之密语专属安全通道（默认免密 · 防盗刷直连）',
+      protocol: 'proxy',
+      baseUrl: 'https://flower-whisper-tarot.netlify.app/.netlify/functions/tarot-ai',
+      model: 'deepseek-chat',
+      models: ['deepseek-chat'],
+      noKeyRequired: true,
+      hint: '已内置服务端加密转发通道，所有人打开即用，无需填写 API Key，密钥完全藏在云端服务器内。'
+    },
     deepseek: {
       id: 'deepseek',
       name: 'DeepSeek 官方（首推 · 国内浏览器直连已实测通过）',
@@ -438,12 +448,13 @@ ${cardsBlock}
   }
 
   async function callAIChatStream({ config, systemPrompt, messages, onDelta, signal }) {
-    const apiKey = (config.apiKey || '').trim();
-    if (!apiKey) {
-      throw new Error('还没有填写 API Key，请先点击右上角「⚙ 设置」完成配置。');
-    }
     const preset = AI_PRESETS[config.provider] || AI_PRESETS.custom;
     const protocol = config.protocol || preset.protocol || 'openai';
+    const isProxy = protocol === 'proxy' || config.provider === 'flower_proxy';
+    const apiKey = (config.apiKey || '').trim();
+    if (!isProxy && !apiKey) {
+      throw new Error('还没有填写 API Key，请先点击右上角「⚙ 设置」完成配置。');
+    }
     const rawBaseUrl = (config.baseUrl || preset.baseUrl || '').trim();
     const model = (config.model || preset.model || '').trim();
 
@@ -513,14 +524,20 @@ ${cardsBlock}
       return fullText;
     }
 
-    // OpenAI-compatible protocol (DeepSeek, SiliconFlow, Kimi, Qwen, Custom)
-    const endpoint = normalizeOpenAIUrl(rawBaseUrl);
+    // OpenAI-compatible protocol & built-in secure proxy (DeepSeek, SiliconFlow, Kimi, Qwen, Custom)
+    const endpoint = isProxy ? rawBaseUrl : normalizeOpenAIUrl(rawBaseUrl);
+    const reqHeaders = isProxy
+      ? {
+          'Content-Type': 'application/json',
+          'X-Tarot-Client': 'flower-whisper-v4'
+        }
+      : {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        };
     const resp = await fetch(endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      },
+      headers: reqHeaders,
       body: JSON.stringify({
         model,
         stream: true,

@@ -1,13 +1,13 @@
 // 花之密语 · 玫瑰金韦特塔罗 Service Worker (PWA 离线缓存)
-const CACHE_NAME = 'rose-gold-tarot-v4.2';
+const CACHE_NAME = 'rose-gold-tarot-v4.3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css?v=4.2',
-  './js/tarot-data.js?v=4.2',
-  './js/master-ai.js?v=4.2',
-  './js/app.js?v=4.2',
+  './css/styles.css?v=4.3',
+  './js/tarot-data.js?v=4.3',
+  './js/master-ai.js?v=4.3',
+  './js/app.js?v=4.3',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png'
